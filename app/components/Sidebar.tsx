@@ -13,6 +13,7 @@ type NavItem = {
 
 const NAV: NavItem[] = [
   { title: "Getting started", href: "/" },
+  { title: "Calculators", href: "/calculators" },
   {
     title: "Fundamental concepts",
     href: "/fundamental-concepts-linear-algebra",
