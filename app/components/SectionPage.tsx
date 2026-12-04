@@ -7,7 +7,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Latex from "react-latex-next";
-import getProofs from "@/app/services/theoremServices";
+import { getTheorems } from "@/app/lib/theorems";
 import { chapterHref, getSection } from "@/app/lib/curriculum";
 import { getLesson } from "@/app/lib/lessons";
 import TheoremBlock from "./TheoremBlock";
@@ -28,7 +28,7 @@ export function sectionMetadata(chapterSlug: string, sectionSlug: string): Metad
   };
 }
 
-export default async function SectionPage({
+export default function SectionPage({
   chapter: chapterSlug,
   section: sectionSlug,
 }: {
@@ -36,7 +36,7 @@ export default async function SectionPage({
   section: string;
 }) {
   const { chapter, section, index, prev, next } = getSection(chapterSlug, sectionSlug);
-  const theorems = await getProofs(section.dbSection);
+  const theorems = getTheorems(section.slug);
   const label = `${chapter.number}.${index + 1}`;
   const lesson = getLesson(section.slug);
   // verify() is a build-time check and can't be sent to the browser.
@@ -104,11 +104,11 @@ export default async function SectionPage({
           <div className="lesson__body">
             {theorems.map((t, i) => (
               <TheoremBlock
-                key={t.theorem_id ?? i}
+                key={i}
                 number={`${label}.${i + 1}`}
-                name={t.theorem_name}
-                statement={t.theorem}
-                proof={t.proof_content}
+                name={t.name}
+                statement={t.statement}
+                proof={t.proof}
               />
             ))}
           </div>

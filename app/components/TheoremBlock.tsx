@@ -7,9 +7,11 @@ function cleanName(name: string): string | null {
   return stripped === "" || /^theorem$/i.test(stripped) ? null : stripped;
 }
 
-/** Proofs in the DB start with "Proof:" and the block renders its own label. */
+/** Older proofs open with a "Proof:" heading; the block renders its own label. */
 function stripProofLabel(proof: string): string {
-  return proof.replace(/^\s*proof\s*[:.]\s*/i, "");
+  return proof
+    .replace(/^\s*<h3>\s*proof\s*[:.]?\s*<\/h3>\s*/i, "")
+    .replace(/^\s*proof\s*[:.]\s*/i, "");
 }
 
 export default function TheoremBlock({
@@ -44,12 +46,14 @@ export default function TheoremBlock({
         </div>
       </div>
 
+      {proof.trim() ? (
       <details className="proof" open>
         <summary className="proof__label">Proof</summary>
         <div className="proof__body">
           <Latex>{stripProofLabel(proof)}</Latex>
         </div>
       </details>
+      ) : null}
     </section>
   );
 }

@@ -9,6 +9,9 @@ import { CHAPTERS } from "../app/lib/curriculum";
 import { ALL_LESSONS } from "../app/lib/lessons";
 import { grade } from "../app/lib/lessons/check";
 import type { Answer } from "../app/lib/lessons/types";
+import { getTheorems } from "../app/lib/theorems";
+import { NEW_PROOFS } from "../app/lib/proofs";
+import katex from "katex";
 
 const fmt = (x: unknown) => JSON.stringify(x);
 const errors: string[] = [];
@@ -63,9 +66,48 @@ for (const slug of Object.keys(ALL_LESSONS)) {
   if (!CHAPTERS.some((c) => c.sections.some((s) => s.slug === slug))) errors.push(`lesson "${slug}" matches no section`);
 }
 
+// Theorems: every one needs a proof, and all math must render.
+let theorems = 0;
+let formulas = 0;
+const renderAll = (where: string, html: string) => {
+  const re = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
+  if (html.replace(re, "").includes("$")) errors.push(`${where}: unbalanced $`);
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html))) {
+    formulas++;
+    try {
+      katex.renderToString(m[1] ?? m[2], { throwOnError: true, displayMode: m[1] !== undefined });
+    } catch (e) {
+      errors.push(`${where}: ${(e as Error).message.slice(0, 120)}`);
+    }
+  }
+};
+for (const chapter of CHAPTERS) {
+  for (const section of chapter.sections) {
+    getTheorems(section.slug).forEach((t, i) => {
+      theorems++;
+      const at = `${section.slug} theorem[${i}]`;
+      if (!t.proof.trim()) errors.push(`${at}: no proof`);
+      renderAll(`${at} statement`, t.statement);
+      renderAll(`${at} proof`, t.proof);
+    });
+  }
+}
+for (const batch of NEW_PROOFS) {
+  for (const [slug, byIndex] of Object.entries(batch)) {
+    for (const [i, html] of Object.entries(byIndex)) {
+      const at = `new proof ${slug}[${i}]`;
+      if (!getTheorems(slug)[Number(i)]) errors.push(`${at}: no such theorem`);
+      if (/[–—]/.test(html)) errors.push(`${at}: contains an en or em dash`);
+      if (/^\s*(<h3>)?\s*proof/i.test(html)) errors.push(`${at}: starts with a "Proof" label`);
+    }
+  }
+}
+
 console.log(`${problems} problems, ${checked} answer keys recomputed.`);
+console.log(`${theorems} theorems, ${formulas} formulas rendered.`);
 if (errors.length) {
   console.log(`\n${errors.length} problem(s):\n` + errors.map((e) => "  - " + e).join("\n"));
   process.exit(1);
 }
-console.log("All answer keys check out.");
+console.log("All answer keys and theorems check out.");

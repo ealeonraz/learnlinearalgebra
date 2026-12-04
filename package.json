@@ -11,10 +11,8 @@
     "verify:practice": "tsc -p scripts/tsconfig.json && node .verify-build/scripts/verify-practice.js"
   },
   "dependencies": {
-    "dotenv": "^16.4.5",
     "katex": "^0.16.47",
     "next": "^14.2.35",
-    "pg": "^8.12.0",
     "react": "^18",
     "react-dom": "^18",
     "react-latex-next": "^3.0.0"
@@ -27,7 +25,6 @@
     "@cloudflare/next-on-pages": "^1.13.2",
     "@types/katex": "^0.16.7",
     "@types/node": "^20",
-    "@types/pg": "^8.11.6",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "eslint": "^8",

@@ -3,13 +3,10 @@
 // Single source of truth for chapters and sections. The sidebar, home page,
 // chapter pages, section pages (prev/next), and sitemap all read from here,
 // so every internal link is built the same way and can't drift.
-//
-// `dbSection` must match `theorems.theorem_section` in Postgres exactly.
 
 export interface SectionMeta {
   slug: string;
   title: string;
-  dbSection: string;
 }
 
 export interface ChapterMeta {
@@ -30,12 +27,12 @@ export const CHAPTERS: ChapterMeta[] = [
     blurb:
       "Systems of equations, row reduction, vectors, and the matrix equation Ax = b. Everything else is built on these.",
     sections: [
-      { slug: "row-reductions-and-echelon-forms", title: "Row Reduction and Echelon Forms", dbSection: "Row Reduction and Echelon Forms" },
-      { slug: "vector-equations", title: "Vector Equations", dbSection: "Vector Equations" },
-      { slug: "matrix-equation-axb", title: "The Matrix Equation Ax = b", dbSection: "The Matrix Equation Ax=b" },
-      { slug: "solution-sets-of-linear-systems", title: "Solution Sets of Linear Systems", dbSection: "Solution sets of Linear Systems" },
-      { slug: "linear-independence", title: "Linear Independence", dbSection: "Linear Independence" },
-      { slug: "matrix-of-a-linear-transformation", title: "The Matrix of a Linear Transformation", dbSection: "Matrix of a Linear Transformation" },
+      { slug: "row-reductions-and-echelon-forms", title: "Row Reduction and Echelon Forms" },
+      { slug: "vector-equations", title: "Vector Equations" },
+      { slug: "matrix-equation-axb", title: "The Matrix Equation Ax = b" },
+      { slug: "solution-sets-of-linear-systems", title: "Solution Sets of Linear Systems" },
+      { slug: "linear-independence", title: "Linear Independence" },
+      { slug: "matrix-of-a-linear-transformation", title: "The Matrix of a Linear Transformation" },
     ],
   },
   {
@@ -46,11 +43,11 @@ export const CHAPTERS: ChapterMeta[] = [
     blurb:
       "Matrix algebra, inverses, the Invertible Matrix Theorem, and what determinants actually measure.",
     sections: [
-      { slug: "matrix-operations", title: "Matrix Operations", dbSection: "Matrix Operations" },
-      { slug: "inverse-of-a-matrix", title: "The Inverse of a Matrix", dbSection: "Inverse of a Matrix" },
-      { slug: "characterizations-of-invertible-matrices", title: "Characterizations of Invertible Matrices", dbSection: "Characterizations of Invertible Matrices" },
-      { slug: "properties-of-determinants", title: "Properties of Determinants", dbSection: "Properties of Determinants" },
-      { slug: "cramers-rules-volume-and-linear-transformations", title: "Cramer's Rule, Volume, and Linear Transformations", dbSection: "Cramers Rules Volume and Linear Transformations" },
+      { slug: "matrix-operations", title: "Matrix Operations" },
+      { slug: "inverse-of-a-matrix", title: "The Inverse of a Matrix" },
+      { slug: "characterizations-of-invertible-matrices", title: "Characterizations of Invertible Matrices" },
+      { slug: "properties-of-determinants", title: "Properties of Determinants" },
+      { slug: "cramers-rules-volume-and-linear-transformations", title: "Cramer's Rule, Volume, and Linear Transformations" },
     ],
   },
   {
@@ -61,15 +58,15 @@ export const CHAPTERS: ChapterMeta[] = [
     blurb:
       "Subspaces, bases, dimension, and rank, then eigenvalues, the characteristic equation, and diagonalization.",
     sections: [
-      { slug: "vector-spaces-and-sub-spaces", title: "Vector Spaces and Subspaces", dbSection: "Vector Spaces and Sub Spaces" },
-      { slug: "null-spaces-column-spaces-and-linear-transformations", title: "Null Spaces, Column Spaces, and Linear Transformations", dbSection: "Null Spaces Column Spaces and Linear Transformations" },
-      { slug: "linearly-independent-sets-bases", title: "Linearly Independent Sets and Bases", dbSection: "Linearly Independent Sets Bases" },
-      { slug: "coordinate-systems", title: "Coordinate Systems", dbSection: "Coordinate Systems" },
-      { slug: "the-dimension-of-a-vector-space", title: "The Dimension of a Vector Space", dbSection: "The Dimension of a Vector Space" },
-      { slug: "rank", title: "Rank", dbSection: "Rank" },
-      { slug: "eigenvectors-and-eigenvalues", title: "Eigenvectors and Eigenvalues", dbSection: "Eigenvectors and Eigenvalues" },
-      { slug: "the-characteristic-equation", title: "The Characteristic Equation", dbSection: "The Characteristic Equation" },
-      { slug: "diagonalization", title: "Diagonalization", dbSection: "Diagonalization" },
+      { slug: "vector-spaces-and-sub-spaces", title: "Vector Spaces and Subspaces" },
+      { slug: "null-spaces-column-spaces-and-linear-transformations", title: "Null Spaces, Column Spaces, and Linear Transformations" },
+      { slug: "linearly-independent-sets-bases", title: "Linearly Independent Sets and Bases" },
+      { slug: "coordinate-systems", title: "Coordinate Systems" },
+      { slug: "the-dimension-of-a-vector-space", title: "The Dimension of a Vector Space" },
+      { slug: "rank", title: "Rank" },
+      { slug: "eigenvectors-and-eigenvalues", title: "Eigenvectors and Eigenvalues" },
+      { slug: "the-characteristic-equation", title: "The Characteristic Equation" },
+      { slug: "diagonalization", title: "Diagonalization" },
     ],
   },
   {
@@ -80,10 +77,10 @@ export const CHAPTERS: ChapterMeta[] = [
     blurb:
       "Inner products, orthogonal projections, Gram-Schmidt, least-squares solutions, and the Spectral Theorem.",
     sections: [
-      { slug: "orthogonality", title: "Orthogonality", dbSection: "Orthogonality" },
-      { slug: "gram-schmidt-process", title: "The Gram-Schmidt Process", dbSection: "Gram Schmidt Process" },
-      { slug: "least-squares", title: "Least-Squares Problems", dbSection: "Least Squares" },
-      { slug: "diagonalization-of-symmetric-matrices", title: "Diagonalization of Symmetric Matrices", dbSection: "Diagonalization of Symmetric Matrices" },
+      { slug: "orthogonality", title: "Orthogonality" },
+      { slug: "gram-schmidt-process", title: "The Gram-Schmidt Process" },
+      { slug: "least-squares", title: "Least-Squares Problems" },
+      { slug: "diagonalization-of-symmetric-matrices", title: "Diagonalization of Symmetric Matrices" },
     ],
   },
 ];
