@@ -1,60 +1,26 @@
 // /app/sitemap.ts
+//
+// Built from the curriculum map, so every URL here is a real route. (The old
+// version built proof URLs from DB section/theorem names, which all 404'd.)
 import type { MetadataRoute } from "next";
-import queryInfo from "./services/infoServices";
-import { getAllProofs } from "./services/theoremServices";
 import { CALCULATORS } from "./calculators/calculators";
+import { CHAPTERS, chapterHref, sectionHref } from "./lib/curriculum";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://learnlinearalgebra.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://learnlinearalgebra.com";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-
-  const baseRoutes = [
-    "",
-    "/calculators",
-    "/fundamental-concepts-linear-algebra",
-    "/matrices-and-determinants",
-    "/vector-spaces-eigenvalues-eigenvectors",
-    "/orthogonality-least-squares-symmetric-matrices",
-  ];
-
-  const calculatorRoutes = CALCULATORS.map((calc) => ({
-    url: new URL(`/calculators/${calc.slug}`, SITE_URL).toString(),
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.7,
-  }));
-
-  const chapters = await queryInfo();
-  const proofs = await getAllProofs();
-
-  const chapterRoutes = chapters.map((chapter) => ({
-    url: new URL(chapter.chapter_link, SITE_URL).toString(),
-    lastModified: now,
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
-
-  const proofRoutes = proofs.map((proof) => ({
-    url: new URL(
-      `/${proof.theorem_section}/${proof.theorem_name}`,
-      SITE_URL
-    ).toString(),
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.6,
-  }));
+  const entry = (
+    path: string,
+    priority: number,
+    changeFrequency: "weekly" | "monthly" = "monthly",
+  ) => ({ url: new URL(path, SITE_URL).toString(), lastModified: now, changeFrequency, priority });
 
   return [
-    ...baseRoutes.map((path) => ({
-      url: new URL(path, SITE_URL).toString(),
-      lastModified: now,
-      changeFrequency: "weekly" as const,
-      priority: path === "" ? 1 : 0.7,
-    })),
-    ...calculatorRoutes,
-    ...chapterRoutes,
-    ...proofRoutes,
+    entry("/", 1, "weekly"),
+    entry("/calculators", 0.8, "weekly"),
+    ...CHAPTERS.map((c) => entry(chapterHref(c), 0.8, "weekly")),
+    ...CHAPTERS.flatMap((c) => c.sections.map((s) => entry(sectionHref(c, s), 0.7))),
+    ...CALCULATORS.map((calc) => entry(`/calculators/${calc.slug}`, 0.6)),
   ];
 }

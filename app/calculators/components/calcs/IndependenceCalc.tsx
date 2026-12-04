@@ -29,7 +29,7 @@ export default function IndependenceCalc() {
       <VectorSetInput value={vectors} onChange={setVectors} />
       <p className="muted calc-hint">
         Vectors are linearly independent when the only solution to c₁v₁ + … + cₖvₖ = 0 is all
-        zeros — equivalently, when the rank equals the number of vectors.
+        zeros. Equivalently, when the rank equals the number of vectors.
       </p>
 
       <button type="button" className="btn btn--primary calc-go" onClick={compute}>

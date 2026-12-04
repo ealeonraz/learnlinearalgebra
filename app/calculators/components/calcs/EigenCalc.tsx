@@ -57,7 +57,7 @@ export default function EigenCalc() {
                 {p.vector ? (
                   <VectorView vector={p.vector} label="eigenvector" />
                 ) : (
-                  <p className="muted calc-hint">(complex eigenvalue — eigenvector omitted)</p>
+                  <p className="muted calc-hint">(complex eigenvalue, eigenvector omitted)</p>
                 )}
               </div>
             ))}

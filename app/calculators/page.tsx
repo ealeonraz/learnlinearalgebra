@@ -9,7 +9,7 @@ const SITE_URL =
 export const metadata: Metadata = {
   title: "Linear Algebra Calculators",
   description:
-    "Free linear algebra calculators: matrix multiplication, determinant, inverse, RREF, eigenvalues, dot and cross products, projection, magnitude, linear independence, and basis — all running instantly in your browser.",
+    "Free linear algebra calculators: matrix multiplication, determinant, inverse, RREF, eigenvalues, dot and cross products, projection, magnitude, linear independence, and basis. All of them run instantly in your browser.",
   keywords: [
     "linear algebra calculator",
     "matrix calculator",
@@ -51,7 +51,7 @@ export default function CalculatorsHub() {
       <header className="calc-hub__head">
         <h1>Linear Algebra Calculators</h1>
         <p className="muted">
-          A free suite of matrix and vector tools that run entirely in your browser — no sign-up,
+          A free suite of matrix and vector tools that run entirely in your browser. No sign-up,
           nothing sent to a server. Use them to check homework, explore examples, and build
           intuition alongside the{" "}
           <Link href="/">proof-first lessons</Link>.

@@ -4,41 +4,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { CHAPTERS, chapterHref, sectionHref } from "@/app/lib/curriculum";
+import Logo from "./Logo";
 
-type NavItem = {
-  title: string;
-  href: string;
-  children?: NavItem[];
-};
-
-const NAV: NavItem[] = [
-  { title: "Getting started", href: "/" },
-  { title: "Calculators", href: "/calculators" },
-  {
-    title: "Fundamental concepts",
-    href: "/fundamental-concepts-linear-algebra",
-    children: [
-      { title: "Row reductions & echelon forms", href: "/fundamental-concepts-linear-algebra/row-reductions-and-echelon-forms" },
-      { title: "Vector equations", href: "/fundamental-concepts-linear-algebra/vector-equations" },
-      { title: "Matrix equation Ax = b", href: "/fundamental-concepts-linear-algebra/matrix-equation-axb" },
-      { title: "Linear independence", href: "/fundamental-concepts-linear-algebra/linear-independence" },
-    ],
-  },
-  {
-    title: "Matrices & determinants",
-    href: "/matrices-and-determinants",
-  },
-  {
-    title: "Vector spaces & eigenvalues",
-    href: "/vector-spaces-eigenvalues-eigenvectors",
-  },
-  {
-    title: "Orthogonality & least squares",
-    href: "/orthogonality-least-squares-symmetric-matrices",
-  },
-];
-
-function isActivePath(pathname: string, href: string) {
+function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -46,17 +15,13 @@ function isActivePath(pathname: string, href: string) {
 export default function Sidebar() {
   const pathname = usePathname() ?? "/";
   const navId = useId();
-
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
+  const wasOpen = useRef(false);
 
-  // Close the menu when navigating.
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+  useEffect(() => setOpen(false), [pathname]);
 
-  // Close on Escape.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -65,56 +30,33 @@ export default function Sidebar() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // Basic focus management for mobile:
-  // - When opening, focus first link.
-  // - When closing, return focus to toggle.
+  // Move focus into the drawer when it opens, and back to the toggle only
+  // when it closes (not on first load, which would steal focus).
   useEffect(() => {
-    if (open) {
-      window.setTimeout(() => firstLinkRef.current?.focus(), 0);
-    } else {
-      window.setTimeout(() => toggleRef.current?.focus(), 0);
-    }
+    if (open) firstLinkRef.current?.focus();
+    else if (wasOpen.current) toggleRef.current?.focus();
+    wasOpen.current = open;
   }, [open]);
 
-  const renderNav = (items: NavItem[], level = 0) => {
-    return (
-      <ul className="sidebar__list" aria-label={level === 0 ? "Chapters" : undefined}>
-        {items.map((item, idx) => {
-          const active = isActivePath(pathname, item.href);
-
-          // Focus the first top-level link when opening mobile nav.
-          const maybeRef =
-            level === 0 && idx === 0 ? firstLinkRef : undefined;
-
-          return (
-            <li key={item.href} className="sidebar__item">
-              <Link
-                href={item.href}
-                className="sidebar__link"
-                aria-current={active ? "page" : undefined}
-                // Next.js Link forwards refs to the underlying <a>.
-                ref={maybeRef}
-              >
-                {item.title}
-              </Link>
-
-              {item.children ? (
-                <div className="sidebar__sub">{renderNav(item.children, level + 1)}</div>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-    );
-  };
+  const current = (href: string) => (pathname === href ? "page" : undefined);
 
   return (
     <>
       <header className="topbar">
         <div className="topbar__inner">
           <Link href="/" className="brand" aria-label="Learn Linear Algebra home">
-            Learn Linear Algebra
+            <Logo />
+            <span>Learn Linear Algebra</span>
           </Link>
+
+          <nav className="topbar__links" aria-label="Primary">
+            <Link href="/" aria-current={current("/")}>
+              Notes
+            </Link>
+            <Link href="/calculators" aria-current={isActive(pathname, "/calculators") ? "page" : undefined}>
+              Calculators
+            </Link>
+          </nav>
 
           <button
             ref={toggleRef}
@@ -124,26 +66,74 @@ export default function Sidebar() {
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
-            <span className="sr-only">
-              {open ? "Close navigation" : "Open navigation"}
-            </span>
-            <span aria-hidden="true">☰</span>
+            <span className="sr-only">{open ? "Close navigation" : "Open navigation"}</span>
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+              {open ? (
+                <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              ) : (
+                <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              )}
+            </svg>
           </button>
         </div>
       </header>
 
       <aside className="sidebar" data-open={open ? "true" : "false"}>
-        <nav id={navId} className="sidebar__nav" aria-label="Site navigation">
-          {renderNav(NAV)}
+        <nav id={navId} className="sidebar__nav" aria-label="Chapters">
+          <Link href="/" className="sidebar__top" aria-current={current("/")} ref={firstLinkRef}>
+            Start here
+          </Link>
+
+          <p className="sidebar__label">Chapters</p>
+          <ol className="sidebar__chapters">
+            {CHAPTERS.map((chapter) => {
+              const href = chapterHref(chapter);
+              const inChapter = isActive(pathname, href);
+              return (
+                <li key={chapter.slug} className="sidebar__chapter" data-active={inChapter}>
+                  <Link href={href} className="sidebar__chapterLink" aria-current={current(href)}>
+                    <span className="sidebar__num">{chapter.number}</span>
+                    <span>{chapter.shortTitle}</span>
+                  </Link>
+                  {inChapter ? (
+                    <ol className="sidebar__sections">
+                      {chapter.sections.map((s, i) => {
+                        const sHref = sectionHref(chapter, s);
+                        return (
+                          <li key={s.slug}>
+                            <Link href={sHref} className="sidebar__sectionLink" aria-current={current(sHref)}>
+                              <span className="sidebar__subnum">
+                                {chapter.number}.{i + 1}
+                              </span>
+                              <span>{s.title}</span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+
+          <p className="sidebar__label">Tools</p>
+          <Link
+            href="/calculators"
+            className="sidebar__top"
+            aria-current={isActive(pathname, "/calculators") ? "page" : undefined}
+          >
+            Calculators
+          </Link>
         </nav>
       </aside>
 
-      {/* Overlay is a button so it can be activated by keyboard as well. */}
       <button
         type="button"
         className="sidebar-overlay"
         data-open={open ? "true" : "false"}
         aria-label="Close navigation"
+        tabIndex={open ? 0 : -1}
         onClick={() => setOpen(false)}
       />
     </>

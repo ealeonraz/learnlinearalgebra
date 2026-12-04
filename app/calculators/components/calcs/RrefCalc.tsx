@@ -25,7 +25,7 @@ export default function RrefCalc() {
 
   return (
     <div className="calc">
-      <MatrixInput label="Matrix (any size — use the last column for an augmented system)" value={a} onChange={setA} />
+      <MatrixInput label="Matrix (any size, use the last column for an augmented system)" value={a} onChange={setA} />
 
       <div className="calc-go-row">
         <button type="button" className="btn btn--primary calc-go" onClick={compute}>

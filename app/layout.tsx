@@ -1,10 +1,12 @@
 // /app/layout.tsx
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Newsreader } from "next/font/google";
+import Script from "next/script";
 
 import "./globals.css";
 import "katex/dist/katex.min.css";
 
+import Link from "next/link";
 import Sidebar from "./components/Sidebar";
 
 const inter = Inter({
@@ -12,6 +14,16 @@ const inter = Inter({
   display: "swap",
   variable: "--font-inter",
 });
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  display: "swap",
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+  adjustFontFallback: false,
+});
+
+const GA_ID = "G-WXRPDT3LXF";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://learnlinearalgebra.com";
@@ -60,8 +72,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1220" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f4ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#16150f" },
   ],
 };
 
@@ -78,7 +90,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en-US" className={inter.variable}>
+    <html lang="en-US" className={`${inter.variable} ${newsreader.variable}`}>
       <body>
         <a className="skip-link" href="#main-content">
           Skip to main content
@@ -98,10 +110,22 @@ export default function RootLayout({
         </div>
 
         <footer className="footer">
-          <div className="container footer__inner">
-            <p className="muted">© Learn Linear Algebra</p>
+          <div className="footer__inner">
+            <p>Learn Linear Algebra. Proof-first notes for an intro course.</p>
+            <nav aria-label="Footer" className="footer__links">
+              <Link href="/">Notes</Link>
+              <Link href="/calculators">Calculators</Link>
+            </nav>
           </div>
         </footer>
+
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GA_ID}');`}
+        </Script>
       </body>
     </html>
   );
